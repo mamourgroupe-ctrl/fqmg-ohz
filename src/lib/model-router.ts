@@ -201,6 +201,8 @@ export function hasRequiredEnvVars(provider: string): boolean {
       return !!process.env.KIE_API_KEY;
     case "codecraft":
       return !!(process.env.CODECRAFT_API_KEY || process.env.OPENAI_API_KEY);
+    case "fcc":
+      return !!process.env.ANTHROPIC_API_KEY;
     default:
       return false;
   }
@@ -257,6 +259,17 @@ export function createModelForEntry(entry: ModelEntry): LanguageModel {
       baseURL: process.env.CODECRAFT_BASE_URL || "https://codecraftapi.com/v1",
     });
     return openai.chat(model);
+  }
+
+  if (provider === "fcc") {
+    const baseUrl = process.env.ANTHROPIC_BASE_URL
+      ? process.env.ANTHROPIC_BASE_URL.replace(/\/$/, "").replace(/\/v1$/, "") + "/v1"
+      : "http://127.0.0.1:8082/v1";
+    const anthropic = createAnthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY,
+      baseURL: baseUrl,
+    });
+    return anthropic(model);
   }
 
   throw new Error(`Unknown provider: ${provider}`);

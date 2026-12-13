@@ -3,6 +3,7 @@ import { createDirectorPlan } from "@/ai/director/plan-video";
 import { DirectorRequestSchema } from "@/ai/director/request-schema";
 import { readBoundedJson, VoiceRequestBodyError } from "@/voice/api/read-bounded-json";
 import { authenticateApiRequest } from "@/auth/guard";
+import { FCCDirectorProvider } from "@/ai/director/fcc-provider";
 
 export const runtime = "nodejs";
 
@@ -46,9 +47,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const plan = await createDirectorPlan(parsed.data);
+    const provider = new FCCDirectorProvider();
+    const plan = await createDirectorPlan(parsed.data, provider);
     return NextResponse.json(plan, { status: 200 });
-  } catch {
-    return NextResponse.json({ error: "The local planner could not create a validated motion plan." }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown error in FCCDirectorProvider";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

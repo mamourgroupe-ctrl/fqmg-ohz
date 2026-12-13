@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { planScenes } from "@/ai/scene-planner/scene-planner";
 import { MotionSpecificationSchema, type MotionSpecification } from "@/motion/schemas/motion-specification";
 import { ASPECT_RATIO_PRESETS } from "@/render/presets/aspect-ratios";
-import { LocalRulesDirectorProvider } from "./local-rules-provider";
+import { FCCDirectorProvider } from "./fcc-provider";
 import type { DirectorProvider } from "./director-provider";
 import { DirectorRequestSchema, type DirectorRequest, type DirectorRequestInput } from "./request-schema";
 
@@ -48,7 +48,7 @@ export interface DirectorPlan {
 
 export async function createDirectorPlan(
   input: DirectorRequestInput,
-  provider: DirectorProvider = new LocalRulesDirectorProvider(),
+  provider: DirectorProvider = new FCCDirectorProvider(),
 ): Promise<DirectorPlan> {
   const request = DirectorRequestSchema.parse(input);
   const brief = await provider.generateBrief(request);
@@ -147,7 +147,7 @@ export async function createDirectorPlan(
     },
     motionSpecification,
     notes: [
-      `Planning provider: ${provider.id}. No external AI provider was called.`,
+      `Planning provider: ${provider.id}.`,
       "Voice is planned only; no TTS provider is configured or invoked.",
       "No assets were created or downloaded; provide licensed/user-owned assets in a later phase.",
       "No render job was started and no output video file was produced.",

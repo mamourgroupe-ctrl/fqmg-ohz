@@ -18,6 +18,9 @@ const SANDBOX_CSP = [
 
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    agentUpgrade: "security",
+  },
   async headers() {
     return [
       {

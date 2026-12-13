@@ -11,7 +11,7 @@
   },
   "homepage": "https://www.remotion.dev",
   "dependencies": {
-    "@ai-sdk/anthropic": "^2.0.91",
+    "@ai-sdk/anthropic": "^2.0.117",
     "@ai-sdk/azure": "^2.0.121",
     "@ai-sdk/openai": "2.0.116",
     "@ai-sdk/react": "2.0.224",
@@ -36,7 +36,7 @@
     "@remotion/three": "4.0.534",
     "@remotion/transitions": "4.0.534",
     "@remotion/web-renderer": "4.0.534",
-    "ai": "5.0.222",
+    "ai": "^5.0.222",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "google-auth-library": "^11.3.1",
@@ -44,9 +44,9 @@
     "lucide-react": "0.555.0",
     "monaco-editor": "0.56.0",
     "monaco-jsx-syntax-highlight": "1.2.2",
-    "next": "16.4.1",
-    "react": "19.2.1",
-    "react-dom": "19.2.1",
+    "next": "^16.5.1",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
     "remotion": "4.0.534",
     "tailwind-merge": "3.4.0",
     "three": "0.178.0",
@@ -104,6 +104,6 @@
   "overrides": {
     "zod": "^4.6.7",
     "dompurify": "3.4.17",
-    "@ai-sdk/provider-utils": "3.0.30"
+    "@ai-sdk/provider-utils": "3.0.48"
   }
 }

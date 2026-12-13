@@ -71,9 +71,8 @@ interface ChatSidebarProps {
   errorCorrection?: ErrorCorrectionContext;
   onPendingMessage?: (skills?: string[]) => void;
   onClearPendingMessage?: () => void;
-  // Frame capture (phase 4): the render happens INSIDE the sandboxed preview
-  // iframe via this request function — never via a live component here.
-  captureFrameRequest?: ((frame: number) => Promise<string>) | null;
+  // Frame capture for /api/plan pipeline is handled by PlanBasedPreview via Player ref
+  // No sandbox capture needed for data-only pipeline
   currentFrame?: number;
 }
 
@@ -101,7 +100,6 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(
       errorCorrection,
       onPendingMessage,
       onClearPendingMessage,
-      captureFrameRequest,
       currentFrame = 0,
     },
     ref,
@@ -228,7 +226,6 @@ export const ChatSidebar = forwardRef<ChatSidebarRef, ChatSidebarProps>(
               onSubmit={(attachedImages) =>
                 handleGeneration({ attachedImages })
               }
-              captureFrameRequest={captureFrameRequest}
               currentFrame={currentFrame}
             />
           </div>

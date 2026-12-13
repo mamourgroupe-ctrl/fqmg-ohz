@@ -101,7 +101,7 @@ export function useAutoCorrection({
       compilationError &&
       !isCompiling &&
       !generationError &&
-      code.trim() &&
+      code?.trim() &&
       shouldAutoCorrect()
     ) {
       const nextAttempt = getNextCorrectionAttempt(

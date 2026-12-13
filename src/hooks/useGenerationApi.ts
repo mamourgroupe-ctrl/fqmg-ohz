@@ -19,7 +19,12 @@ import type {
   ModelId,
   StreamPhase,
 } from "@/types/generation";
+import type { MotionSpecification } from "@/motion/schemas/motion-specification";
 import { useCallback, useState } from "react";
+
+interface PlanMetadata extends AssistantMetadata {
+  motionSpecification?: MotionSpecification;
+}
 
 interface FailedEditInfo {
   description: string;
@@ -88,12 +93,6 @@ export function useGenerationApi(): UseGenerationApiReturn {
       if (!prompt.trim() || isLoading) return;
 
       const {
-        currentCode,
-        conversationHistory,
-        previouslyUsedSkills,
-        isFollowUp,
-        hasManualEdits,
-        errorCorrection,
         frameImages,
       } = context;
 
@@ -121,22 +120,25 @@ export function useGenerationApi(): UseGenerationApiReturn {
       const excludedModels: string[] = [];
       let truncationFallbacks = 0;
 
-      try {
+      // Clean the prompt: strip escaped quotes and trailing quotes
+        const cleanPrompt = prompt
+          .replace(/\\"/g, '"')
+          .replace(/"$/, '')
+          .trim();
+
+        try {
         while (true) {
-          const response = await fetch("/api/generate", {
+          const response = await fetch("/api/plan", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              prompt,
-              model,
-              currentCode: isFollowUp ? currentCode : undefined,
-              conversationHistory: isFollowUp ? conversationHistory : [],
-              previouslyUsedSkills: isFollowUp ? previouslyUsedSkills : [],
-              isFollowUp,
-              hasManualEdits,
-              errorCorrection,
-              frameImages,
-              excludedModels,
+              prompt: cleanPrompt,
+              durationSeconds: 18,
+              aspectRatio: "9:16",
+              language: "ar",
+              voiceGender: "unspecified",
+              renderEngine: "remotion",
+              fps: 30,
             }),
           });
 
@@ -181,12 +183,31 @@ export function useGenerationApi(): UseGenerationApiReturn {
         // Handle JSON response (non-streaming, for follow-up edits)
         if (contentType.includes("application/json")) {
           const data = await response.json();
+
+          // Handle new /api/plan response format (DirectorPlan with motionSpecification)
+          if (data.motionSpecification) {
+            // Return raw MotionSpecification object in metadata for PlanBasedPreview
+            // Also stringify for code display (legacy compatibility)
+            const motionSpecCode = JSON.stringify(data.motionSpecification, null, 2);
+            const metadata: PlanMetadata = { ...data, motionSpecification: data.motionSpecification };
+            onCodeGenerated?.(motionSpecCode);
+            onGenerationComplete?.(
+              motionSpecCode,
+              data.plan?.visualStyle,
+              metadata
+            );
+            return;
+          }
+
+          // Handle legacy /api/generate response format
           const { code, summary, metadata } = data;
-          onCodeGenerated?.(code);
-          onGenerationComplete?.(code, summary, metadata);
-          const validation = validateGptResponse(code);
-          if (!validation.isValid && validation.error) {
-            onError?.(validation.error, "validation");
+          if (code) {
+            onCodeGenerated?.(code);
+            onGenerationComplete?.(code, summary, metadata);
+            const validation = validateGptResponse(code);
+            if (!validation.isValid && validation.error) {
+              onError?.(validation.error, "validation");
+            }
           }
           return;
         }
